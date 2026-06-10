@@ -1,56 +1,113 @@
-# Welcome to your Expo app 👋
+# 💰 Expense Tracker
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A feature-rich mobile expense tracker built with **React Native (Expo v56)** and **Firebase Firestore**.
 
-## Get started
+---
 
-1. Install dependencies
+## ⚡ Quick Start
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+### 1. Install dependencies
 
 ```bash
-npm run reset-project
+npm install
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+### 2. Configure Firebase *(required before first run)*
 
-### Other setup steps
+1. Go to [https://console.firebase.google.com](https://console.firebase.google.com)
+2. Create a new project (or use an existing one)
+3. Add a **Web App** to the project
+4. Copy your config object and paste it into **`src/lib/firebaseConfig.ts`**:
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```ts
+const firebaseConfig = {
+  apiKey: 'YOUR_API_KEY',
+  authDomain: 'YOUR_AUTH_DOMAIN',
+  projectId: 'YOUR_PROJECT_ID',
+  storageBucket: 'YOUR_STORAGE_BUCKET',
+  messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
+  appId: 'YOUR_APP_ID',
+};
+```
 
-## Learn more
+5. In Firestore → **Rules**, set the following (for development):
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+### 3. Start the app
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npx expo start
+```
 
-## Join the community
+Scan the QR code with **Expo Go** on your phone, or press `a` for Android emulator / `i` for iOS simulator.
 
-Join our community of developers creating universal apps.
+---
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## ✨ Features
+
+| Feature | Details |
+|---|---|
+| **Add Expense** | Title, Amount (₨ PKR), Category, Date, Notes |
+| **View Expenses** | Sorted by date, search by title, filter by category |
+| **Edit & Delete** | Tap any card to edit; delete with confirmation |
+| **Summary** | Total spent, pie chart (by category), bar chart (7-day), breakdown list |
+| **Validation** | Required fields, positive amounts only |
+| **Dark Mode** | Dark-first design with indigo-violet accent |
+| **Animations** | Reanimated v4 layout animations + spring press effects |
+| **Charts** | Donut pie chart + bar chart via `react-native-gifted-charts` |
+
+### Categories
+Food · Transport · Utilities · Shopping · Health · Entertainment · Other
+
+---
+
+## 🏗 Architecture
+
+```
+src/
+├── app/                    # Expo Router screens
+│   ├── (tabs)/             # Bottom tab group
+│   │   ├── expenses.tsx    # Expense list + search + filters
+│   │   ├── add.tsx         # Add expense form
+│   │   └── summary.tsx     # Charts & breakdown
+│   └── expense/[id].tsx    # Edit expense modal
+├── components/             # Reusable UI components
+│   ├── ExpenseCard.tsx
+│   ├── CategoryBadge.tsx
+│   ├── CategoryPicker.tsx
+│   ├── FormInput.tsx
+│   └── EmptyState.tsx
+├── context/
+│   └── ExpensesContext.tsx # Global state (useReducer + Firestore)
+├── lib/
+│   ├── firebaseConfig.ts   # Firebase initialization
+│   └── expensesService.ts  # Firestore CRUD
+├── types/
+│   └── expense.ts          # Type definitions + category config
+└── constants/
+    └── theme.ts            # Design tokens (colors, spacing, radius)
+```
+
+---
+
+## 🛠 Tech Stack
+
+| Layer | Tech |
+|---|---|
+| Framework | Expo SDK 56, React Native 0.85 |
+| Navigation | Expo Router v3 (Stack + Tabs) |
+| Backend | Firebase Firestore |
+| State | React Context + `useReducer` |
+| Charts | `react-native-gifted-charts` + `react-native-svg` |
+| Animations | `react-native-reanimated` v4 |
+| Icons | `@expo/vector-icons` (Ionicons) |
+| TypeScript | Strict mode |

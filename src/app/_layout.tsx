@@ -1,15 +1,35 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import { useColorScheme } from 'react-native';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { ExpensesProvider } from '@/context/ExpensesContext';
+import { AppColors } from '@/constants/theme';
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function RootLayout() {
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <ExpensesProvider>
+      <StatusBar style="light" />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: AppColors.bg },
+          animation: 'slide_from_right',
+        }}
+      >
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="expense/[id]"
+          options={{
+            presentation: 'modal',
+            headerShown: true,
+            title: 'Edit Expense',
+            headerStyle: { backgroundColor: AppColors.surface },
+            headerTintColor: AppColors.textPrimary,
+            headerTitleStyle: { fontWeight: '700', color: AppColors.textPrimary },
+            headerShadowVisible: false,
+            animation: 'slide_from_bottom',
+          }}
+        />
+      </Stack>
+    </ExpensesProvider>
   );
 }
