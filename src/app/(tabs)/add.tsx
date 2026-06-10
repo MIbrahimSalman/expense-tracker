@@ -10,7 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -44,6 +44,7 @@ interface Errors {
 // ─── Screen ──────────────────────────────────────────────────────────────────
 
 export default function AddScreen() {
+  const insets = useSafeAreaInsets();
   const { addExpense } = useExpenses();
 
   const [title, setTitle] = useState('');
@@ -111,7 +112,7 @@ export default function AddScreen() {
   // ─────────────────────────────────────────────────────────────────────────
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <View style={[styles.container, { paddingTop: insets.top }]}>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -134,7 +135,7 @@ export default function AddScreen() {
             label="Title"
             placeholder="e.g. Dinner with friends"
             value={title}
-            onChangeText={t => {
+            onChangeText={(t: string) => {
               setTitle(t);
               if (errors.title) setErrors(e => ({ ...e, title: undefined }));
             }}
@@ -148,7 +149,7 @@ export default function AddScreen() {
             label="Amount (₨)"
             placeholder="e.g. 2200"
             value={amount}
-            onChangeText={a => {
+            onChangeText={(a: string) => {
               setAmount(a);
               if (errors.amount) setErrors(e => ({ ...e, amount: undefined }));
             }}
@@ -176,7 +177,9 @@ export default function AddScreen() {
               <Text style={[styles.selectorText, { color: catConfig.color }]}>
                 {category}
               </Text>
-              <Ionicons name="chevron-down" size={18} color={AppColors.textMuted} style={{ marginLeft: 'auto' }} />
+              <View style={{ marginLeft: 'auto' }}>
+                <Ionicons name="chevron-down" size={18} color={AppColors.textMuted} />
+              </View>
             </TouchableOpacity>
           </View>
 
@@ -189,14 +192,17 @@ export default function AddScreen() {
               onPress={() => setShowDatePicker(true)}
               activeOpacity={0.7}
             >
-              <Ionicons
-                name="calendar"
-                size={18}
-                color={AppColors.textMuted}
-                style={{ marginRight: 10 }}
-              />
+              <View style={{ marginRight: 10 }}>
+                <Ionicons
+                  name="calendar"
+                  size={18}
+                  color={AppColors.textMuted}
+                />
+              </View>
               <Text style={styles.selectorText}>{toDisplayDate(date)}</Text>
-              <Ionicons name="chevron-down" size={18} color={AppColors.textMuted} style={{ marginLeft: 'auto' }} />
+              <View style={{ marginLeft: 'auto' }}>
+                <Ionicons name="chevron-down" size={18} color={AppColors.textMuted} />
+              </View>
             </TouchableOpacity>
           </View>
 
@@ -244,7 +250,9 @@ export default function AddScreen() {
               <ActivityIndicator color="#fff" />
             ) : (
               <>
-                <Ionicons name="checkmark-circle" size={20} color="#fff" style={{ marginRight: 8 }} />
+                <View style={{ marginRight: 8 }}>
+                  <Ionicons name="checkmark-circle" size={20} color="#fff" />
+                </View>
                 <Text style={styles.submitText}>Save Expense</Text>
               </>
             )}
@@ -259,7 +267,7 @@ export default function AddScreen() {
         onSelect={setCategory}
         onClose={() => setShowCategoryPicker(false)}
       />
-    </SafeAreaView>
+    </View>
   );
 }
 

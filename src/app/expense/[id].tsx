@@ -183,7 +183,7 @@ export default function EditExpenseScreen() {
             label="Title"
             placeholder="e.g. Dinner with friends"
             value={title}
-            onChangeText={t => {
+            onChangeText={(t: string) => {
               setTitle(t);
               if (errors.title) setErrors(e => ({ ...e, title: undefined }));
             }}
@@ -197,7 +197,7 @@ export default function EditExpenseScreen() {
             label="Amount (₨)"
             placeholder="e.g. 2200"
             value={amount}
-            onChangeText={a => {
+            onChangeText={(a: string) => {
               setAmount(a);
               if (errors.amount) setErrors(e => ({ ...e, amount: undefined }));
             }}
@@ -225,12 +225,13 @@ export default function EditExpenseScreen() {
               <Text style={[styles.selectorText, { color: catConfig.color }]}>
                 {category}
               </Text>
-              <Ionicons
-                name="chevron-down"
-                size={18}
-                color={AppColors.textMuted}
-                style={{ marginLeft: 'auto' }}
-              />
+              <View style={{ marginLeft: 'auto' }}>
+                <Ionicons
+                  name="chevron-down"
+                  size={18}
+                  color={AppColors.textMuted}
+                />
+              </View>
             </TouchableOpacity>
           </View>
 
@@ -243,19 +244,21 @@ export default function EditExpenseScreen() {
               onPress={() => setShowDatePicker(true)}
               activeOpacity={0.7}
             >
-              <Ionicons
-                name="calendar"
-                size={18}
-                color={AppColors.textMuted}
-                style={{ marginRight: 10 }}
-              />
+              <View style={{ marginRight: 10 }}>
+                <Ionicons
+                  name="calendar"
+                  size={18}
+                  color={AppColors.textMuted}
+                />
+              </View>
               <Text style={styles.selectorText}>{toDisplayDate(date)}</Text>
-              <Ionicons
-                name="chevron-down"
-                size={18}
-                color={AppColors.textMuted}
-                style={{ marginLeft: 'auto' }}
-              />
+              <View style={{ marginLeft: 'auto' }}>
+                <Ionicons
+                  name="chevron-down"
+                  size={18}
+                  color={AppColors.textMuted}
+                />
+              </View>
             </TouchableOpacity>
           </View>
 
@@ -303,7 +306,9 @@ export default function EditExpenseScreen() {
               <ActivityIndicator color="#fff" />
             ) : (
               <>
-                <Ionicons name="checkmark-circle" size={20} color="#fff" style={{ marginRight: 8 }} />
+                <View style={{ marginRight: 8 }}>
+                  <Ionicons name="checkmark-circle" size={20} color="#fff" />
+                </View>
                 <Text style={styles.updateText}>Update Expense</Text>
               </>
             )}
@@ -321,7 +326,9 @@ export default function EditExpenseScreen() {
               <ActivityIndicator color={AppColors.danger} />
             ) : (
               <>
-                <Ionicons name="trash" size={18} color={AppColors.danger} style={{ marginRight: 8 }} />
+                <View style={{ marginRight: 8 }}>
+                  <Ionicons name="trash" size={18} color={AppColors.danger} />
+                </View>
                 <Text style={styles.deleteText}>Delete Expense</Text>
               </>
             )}

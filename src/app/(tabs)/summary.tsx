@@ -7,7 +7,7 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { PieChart, BarChart } from 'react-native-gifted-charts';
 
@@ -42,6 +42,7 @@ function dayLabel(dateStr: string): string {
 // ─── Screen ──────────────────────────────────────────────────────────────────
 
 export default function SummaryScreen() {
+  const insets = useSafeAreaInsets();
   const { expenses, loading } = useExpenses();
   const { width } = useWindowDimensions();
 
@@ -109,7 +110,7 @@ export default function SummaryScreen() {
   const chartWidth = width - 40;
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <View style={[styles.container, { paddingTop: insets.top }]}>
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
@@ -192,8 +193,8 @@ export default function SummaryScreen() {
               hideRules
               xAxisThickness={0}
               yAxisThickness={0}
-              yAxisTextStyle={{ color: AppColors.textMuted, fontSize: 10 }}
-              xAxisLabelTextStyle={{ color: AppColors.textSecondary, fontSize: 11 }}
+              yAxisTextStyle={{ color: AppColors.textMuted, fontSize: 10 } as object}
+              xAxisLabelTextStyle={{ color: AppColors.textSecondary, fontSize: 11 } as object}
               noOfSections={4}
               maxValue={barMax * 1.25}
               width={chartWidth - 56}
@@ -245,7 +246,7 @@ export default function SummaryScreen() {
           </View>
         )}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 

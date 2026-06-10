@@ -1,16 +1,9 @@
-import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
+import React, { useRef } from 'react';
+import { Animated, View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withSpring,
-} from 'react-native-reanimated';
 
 import { CATEGORY_CONFIG, type Expense } from '@/types/expense';
 import { AppColors, Radius } from '@/constants/theme';
-
-const AnimatedTouchable = Animated.createAnimatedComponent(TouchableOpacity);
 
 interface Props {
   expense: Expense;
@@ -34,61 +27,70 @@ function formatAmount(amount: number): string {
 }
 
 export default function ExpenseCard({ expense, onPress }: Props) {
-  const scale = useSharedValue(1);
+  const scale = useRef(new Animated.Value(1)).current;
   const config = CATEGORY_CONFIG[expense.category];
 
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
-  }));
-
   const handlePressIn = () => {
-    scale.value = withSpring(0.97, { damping: 15, stiffness: 300 });
+    Animated.spring(scale, {
+      toValue: 0.97,
+      useNativeDriver: true,
+      damping: 15,
+      stiffness: 300,
+    } as Animated.SpringAnimationConfig).start();
   };
+
   const handlePressOut = () => {
-    scale.value = withSpring(1, { damping: 15, stiffness: 300 });
+    Animated.spring(scale, {
+      toValue: 1,
+      useNativeDriver: true,
+      damping: 15,
+      stiffness: 300,
+    } as Animated.SpringAnimationConfig).start();
   };
 
   return (
-    <AnimatedTouchable
-      style={[styles.card, animatedStyle]}
-      onPress={onPress}
-      onPressIn={handlePressIn}
-      onPressOut={handlePressOut}
-      activeOpacity={1}
-    >
-      {/* Category icon */}
-      <View style={[styles.iconWrapper, { backgroundColor: config.bg }]}>
-        <Ionicons name={config.icon as keyof typeof Ionicons.glyphMap} size={22} color={config.color} />
-      </View>
-
-      {/* Content */}
-      <View style={styles.content}>
-        <Text style={styles.title} numberOfLines={1}>
-          {expense.title}
-        </Text>
-        <View style={styles.meta}>
-          <View style={[styles.dot, { backgroundColor: config.color }]} />
-          <Text style={styles.metaText}>{expense.category}</Text>
-          <Text style={styles.bullet}> · </Text>
-          <Text style={styles.metaText}>{formatDate(expense.date)}</Text>
+    <Animated.View style={[styles.card, { transform: [{ scale }] }]}>
+      <TouchableOpacity
+        style={styles.touchable}
+        onPress={onPress}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
+        activeOpacity={1}
+      >
+        {/* Category icon */}
+        <View style={[styles.iconWrapper, { backgroundColor: config.bg }]}>
+          <Ionicons name={config.icon as keyof typeof Ionicons.glyphMap} size={22} color={config.color} />
         </View>
-        {expense.notes ? (
-          <Text style={styles.notes} numberOfLines={1}>
-            {expense.notes}
+
+        {/* Content */}
+        <View style={styles.content}>
+          <Text style={styles.title} numberOfLines={1}>
+            {expense.title}
           </Text>
-        ) : null}
-      </View>
-
-      {/* Right side */}
-      <View style={styles.right}>
-        <Text style={[styles.amount, { color: config.color }]}>
-          {formatAmount(expense.amount)}
-        </Text>
-        <View style={styles.chevron}>
-          <Ionicons name="chevron-forward" size={14} color={AppColors.textMuted} />
+          <View style={styles.meta}>
+            <View style={[styles.dot, { backgroundColor: config.color }]} />
+            <Text style={styles.metaText}>{expense.category}</Text>
+            <Text style={styles.bullet}> · </Text>
+            <Text style={styles.metaText}>{formatDate(expense.date)}</Text>
+          </View>
+          {expense.notes ? (
+            <Text style={styles.notes} numberOfLines={1}>
+              {expense.notes}
+            </Text>
+          ) : null}
         </View>
-      </View>
-    </AnimatedTouchable>
+
+        {/* Right side */}
+        <View style={styles.right}>
+          <Text style={[styles.amount, { color: config.color }]}>
+            {formatAmount(expense.amount)}
+          </Text>
+          <View style={styles.chevron}>
+            <Ionicons name="chevron-forward" size={14} color={AppColors.textMuted} />
+          </View>
+        </View>
+      </TouchableOpacity>
+    </Animated.View>
   );
 }
 
@@ -96,9 +98,6 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: AppColors.card,
     borderRadius: Radius.lg,
-    padding: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
     borderWidth: 1,
     borderColor: AppColors.border,
     ...Platform.select({
@@ -110,6 +109,12 @@ const styles = StyleSheet.create({
       },
       android: { elevation: 3 },
     }),
+  },
+  touchable: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    borderRadius: Radius.lg,
   },
   iconWrapper: {
     width: 48,

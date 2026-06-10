@@ -1,6 +1,7 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Animated,
   FlatList,
   Platform,
   RefreshControl,
@@ -11,13 +12,12 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { useExpenses } from '@/context/ExpensesContext';
-import { CATEGORIES, CATEGORY_CONFIG, type Category } from '@/types/expense';
+import { CATEGORIES, CATEGORY_CONFIG, type Category, type Expense } from '@/types/expense';
 import { AppColors, Radius } from '@/constants/theme';
 import ExpenseCard from '@/components/ExpenseCard';
 import EmptyState from '@/components/EmptyState';
@@ -31,7 +31,27 @@ function formatTotal(amount: number): string {
   })}`;
 }
 
+function FadeInItem({ children, delay }: { children: React.ReactNode; delay: number }) {
+  const opacity = useRef(new Animated.Value(0)).current;
+  const translateY = useRef(new Animated.Value(16)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(opacity, { toValue: 1, duration: 350, delay, useNativeDriver: true }),
+      Animated.spring(translateY, { toValue: 0, delay, useNativeDriver: true, damping: 18, stiffness: 200 } as Animated.SpringAnimationConfig),
+    ]).start();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <Animated.View style={{ opacity, transform: [{ translateY }] }}>
+      {children}
+    </Animated.View>
+  );
+}
+
 export default function ExpensesScreen() {
+  const insets = useSafeAreaInsets();
   const { expenses, loading, error, refresh } = useExpenses();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<Filter>('All');
@@ -66,7 +86,7 @@ export default function ExpensesScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <View style={[styles.container, { paddingTop: insets.top }]}>
       {/* ── Header ─────────────────────────────────────────────────── */}
       <View style={styles.header}>
         <View style={styles.headerLeft}>
@@ -91,7 +111,9 @@ export default function ExpensesScreen() {
 
       {/* ── Search ─────────────────────────────────────────────────── */}
       <View style={styles.searchRow}>
-        <Ionicons name="search" size={17} color={AppColors.textMuted} style={styles.searchIcon} />
+        <View style={styles.searchIcon}>
+          <Ionicons name="search" size={17} color={AppColors.textMuted} />
+        </View>
         <TextInput
           id="expense-search"
           style={styles.searchInput}
@@ -135,12 +157,13 @@ export default function ExpensesScreen() {
               activeOpacity={0.7}
             >
               {config ? (
-                <Ionicons
-                  name={config.icon as keyof typeof Ionicons.glyphMap}
-                  size={12}
-                  color={isActive ? config.color : AppColors.textMuted}
-                  style={{ marginRight: 4 }}
-                />
+                <View style={{ marginRight: 4 }}>
+                  <Ionicons
+                    name={config.icon as keyof typeof Ionicons.glyphMap}
+                    size={12}
+                    color={isActive ? config.color : AppColors.textMuted}
+                  />
+                </View>
               ) : null}
               <Text
                 style={[
@@ -159,7 +182,7 @@ export default function ExpensesScreen() {
       {/* ── List ───────────────────────────────────────────────────── */}
       <FlatList
         data={filtered}
-        keyExtractor={item => item.id}
+        keyExtractor={(item: Expense) => item.id}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
         refreshControl={
@@ -184,16 +207,16 @@ export default function ExpensesScreen() {
             }
           />
         }
-        renderItem={({ item, index }) => (
-          <Animated.View entering={FadeInDown.delay(index * 45).springify()}>
+        renderItem={({ item, index }: { item: Expense; index: number }) => (
+          <FadeInItem delay={index * 45}>
             <ExpenseCard
               expense={item}
               onPress={() => router.push(`/expense/${item.id}` as any)}
             />
-          </Animated.View>
+          </FadeInItem>
         )}
       />
-    </SafeAreaView>
+    </View>
   );
 }
 

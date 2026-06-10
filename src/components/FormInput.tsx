@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import {
+  Animated,
   View,
   Text,
   TextInput,
@@ -7,15 +8,11 @@ import {
   Platform,
   type TextInputProps,
 } from 'react-native';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
-} from 'react-native-reanimated';
 
 import { AppColors, Radius } from '@/constants/theme';
 
 interface Props extends TextInputProps {
+  id?: string;
   label: string;
   error?: string;
   leftIcon?: React.ReactNode;
@@ -23,6 +20,7 @@ interface Props extends TextInputProps {
 }
 
 export default function FormInput({
+  id,
   label,
   error,
   leftIcon,
@@ -32,22 +30,28 @@ export default function FormInput({
   onBlur,
   ...rest
 }: Props) {
-  const borderColor = useSharedValue<string>(AppColors.border);
+  const borderAnim = useRef(new Animated.Value(0)).current;
 
-  const animatedBorder = useAnimatedStyle(() => ({
-    borderColor: borderColor.value,
-  }));
+  const borderColor = borderAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [error ? AppColors.danger : AppColors.border, AppColors.accent],
+  });
 
   const handleFocus = (e: Parameters<NonNullable<TextInputProps['onFocus']>>[0]) => {
-    borderColor.value = withTiming(AppColors.accent, { duration: 180 });
+    Animated.timing(borderAnim, {
+      toValue: 1,
+      duration: 180,
+      useNativeDriver: false,
+    }).start();
     onFocus?.(e);
   };
 
   const handleBlur = (e: Parameters<NonNullable<TextInputProps['onBlur']>>[0]) => {
-    borderColor.value = withTiming(
-      error ? AppColors.danger : AppColors.border,
-      { duration: 180 },
-    );
+    Animated.timing(borderAnim, {
+      toValue: 0,
+      duration: 180,
+      useNativeDriver: false,
+    }).start();
     onBlur?.(e);
   };
 
@@ -57,7 +61,7 @@ export default function FormInput({
       <Animated.View
         style={[
           styles.inputBox,
-          animatedBorder,
+          { borderColor },
           error && styles.inputBoxError,
         ]}
       >
