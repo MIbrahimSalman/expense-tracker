@@ -88,7 +88,7 @@ export default function EditExpenseScreen() {
         amount: parseFloat(amount),
         category,
         date: toISODate(date),
-        notes: notes.trim() || undefined,
+        ...(notes.trim() ? { notes: notes.trim() } : {}),
       });
       router.back();
     } catch {

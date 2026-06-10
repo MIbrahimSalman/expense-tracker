@@ -83,7 +83,7 @@ export default function AddScreen() {
         amount: parseFloat(amount),
         category,
         date: toISODate(date),
-        notes: notes.trim() || undefined,
+        ...(notes.trim() ? { notes: notes.trim() } : {}),
       });
       // Reset form
       setTitle('');

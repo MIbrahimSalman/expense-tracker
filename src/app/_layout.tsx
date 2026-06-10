@@ -1,8 +1,9 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { ViewStyle } from 'react-native';
 
-import { ExpensesProvider } from '@/context/ExpensesContext';
 import { AppColors } from '@/constants/theme';
+import { ExpensesProvider } from '@/context/ExpensesContext';
 
 export default function RootLayout() {
   return (
@@ -11,7 +12,7 @@ export default function RootLayout() {
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: AppColors.bg },
+          contentStyle: { backgroundColor: AppColors.bg } as ViewStyle,
           animation: 'slide_from_right',
         }}
       >
@@ -24,7 +25,7 @@ export default function RootLayout() {
             title: 'Edit Expense',
             headerStyle: { backgroundColor: AppColors.surface },
             headerTintColor: AppColors.textPrimary,
-            headerTitleStyle: { fontWeight: '700', color: AppColors.textPrimary },
+            headerTitleStyle: { fontWeight: '700', color: AppColors.textPrimary } as any,
             headerShadowVisible: false,
             animation: 'slide_from_bottom',
           }}

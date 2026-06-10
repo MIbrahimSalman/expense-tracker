@@ -157,14 +157,20 @@ export default function ExpensesScreen() {
               activeOpacity={0.7}
             >
               {config ? (
-                <View style={{ marginRight: 4 }}>
-                  <Ionicons
-                    name={config.icon as keyof typeof Ionicons.glyphMap}
-                    size={12}
-                    color={isActive ? config.color : AppColors.textMuted}
-                  />
-                </View>
-              ) : null}
+                <Ionicons
+                  name={config.icon as keyof typeof Ionicons.glyphMap}
+                  size={13}
+                  color={isActive ? config.color : AppColors.textMuted}
+                  style={{ marginRight: 5 } as any}
+                />
+              ) : (
+                <Ionicons
+                  name="apps"
+                  size={13}
+                  color={isActive ? AppColors.accent : AppColors.textMuted}
+                  style={{ marginRight: 5 } as any}
+                />
+              )}
               <Text
                 style={[
                   styles.chipText,
@@ -289,12 +295,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 12,
     gap: 8,
+    alignItems: 'center',
   },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    justifyContent: 'center',
+    height: 34,
+    minWidth: 76,
+    paddingHorizontal: 14,
     borderRadius: Radius.pill,
     backgroundColor: AppColors.surface,
     borderWidth: 1,
